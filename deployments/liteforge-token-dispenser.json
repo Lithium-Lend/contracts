@@ -1,0 +1,11 @@
+{
+  "chainId": 4441,
+  "address": "0x013d501c17C87cfaa3Ac10578AA6dE6a432674Ca",
+  "transactionHash": "0xd6e3488ad7a9e2bd3cf3e95b9f3e281cb47ea4ac0be10537186f21936d1ba77b",
+  "blockNumber": 75899683,
+  "runtimeCodeHash": "0x08b731d31c4d3dafb977afcc9b12c281bca8298e1ddca569bb9ae20f6e549cc1",
+  "usdc": "0xc4361F046d767615ea70b8C65f7740CEB775Bbed",
+  "usdt": "0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39",
+  "faucetAmount": "100000000",
+  "faucetCooldown": 86400
+}
