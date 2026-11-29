@@ -1,6 +1,13 @@
 {
   "analyzer": "0.11.6",
-  "reviewedAt": "2026-10-29",
-  "analysisInputSha256": "92c88878f9f6ee854b1cbbc1a1e019b4fa1e32f80397c4ce9d2b3b29345a7f0b",
-  "accepted": []
+  "reviewedAt": "2026-11-29",
+  "analysisInputSha256": "2ce34c770a754c9b7d4cf02313bfc9f00f86d25c0d6679bcde45e6154a0750b9",
+  "accepted": [
+    {
+      "id": "93a07bfc3366d19803f075eb80350ffa0c81ed2968f375ba480847b46514cce8",
+      "check": "unused-return",
+      "impact": "Medium",
+      "reason": "Both deployed refill tokens mint to the caller or revert. The claim transfers the fixed allocation from the actual token balance through SafeERC20. A failed transfer reverts the cooldown update."
+    }
+  ]
 }
