@@ -10,9 +10,10 @@ for (const [name, directory] of [
   ["CometExt", "comet/out"],
   ["LithiumUSDC", "out"],
   ["LithiumUSDT", "out"],
+  ["LiteForgeTokenDispenser", "out"],
 ]) {
   const artifact = JSON.parse(readFileSync(new URL(`${directory}/${name}.sol/${name}.json`, root)));
   const published = JSON.parse(readFileSync(new URL(`abi/${name}.json`, root)));
   assert.deepEqual(published, artifact.abi, `${name}: exported ABI differs from compiled source`);
 }
-console.log(`Published ABIs match all six compiled contracts (${fileURLToPath(root)}).`);
+console.log(`Published ABIs match the compiled contracts (${fileURLToPath(root)}).`);

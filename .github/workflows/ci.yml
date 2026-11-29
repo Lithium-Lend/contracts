@@ -56,9 +56,9 @@ jobs:
       - name: Verify Comet dependency pin
         working-directory: .
         run: test "$(git -C lib/comet rev-parse HEAD)" = "f766f51583c23acc33b2a7824654ef2029a96804"
-      - name: Build cross-compiler test asset
+      - name: Build token and dispenser artifacts
         working-directory: .
-        run: forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol
+        run: forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol src/testnet/LiteForgeTokenDispenser.sol
       - run: forge lint --color never
       - run: forge fmt --check
       - run: forge build --sizes --skip test --skip script
