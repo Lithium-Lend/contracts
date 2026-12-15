@@ -5,21 +5,39 @@ Each proxy maintains its own liquidity, balances, interest, and liquidation stat
 
 | Implementation | Base asset | Collateral |
 | --- | --- | --- |
-| `LithiumComet` | Six-decimal Lithium USDC | Native zkLTC |
-| `LithiumUSDTComet` | Six-decimal Lithium USDT | Native zkLTC |
-| `LithiumNativeBaseComet` | Native zkLTC | Six-decimal Lithium USDC |
+| `LithiumStableService` | Six-decimal Lithium USDC | Native zkLTC |
+| `LithiumStableService` | Six-decimal Lithium USDT | Native zkLTC |
+| `LithiumStableService` | Six-decimal bridged USDC | Native zkLTC |
+| `LithiumNativeService` | Native zkLTC | Six-decimal Lithium USDC |
 
-`LithiumUSDTComet` inherits the existing stablecoin market behavior. The native
+Each stablecoin proxy has its own implementation instance and balances. The native
 base implementation adds payable supply, repayment, and collateral purchases.
 It tracks native cash separately from forced transfers and checks exact ERC20
 collateral balance changes. Each implementation uses the pinned Comet interest,
 principal, borrowing-power, and liquidation model.
 
-The original USDC source logic and proxy address remain unchanged. Its collateral
-cap was increased through a new implementation, alongside the other two markets.
-Tests cover market
-isolation, native callbacks, token transfers, liquidity exhaustion, repayment,
-liquidation, reserve deficits, and differential behavior against Comet.
+The [shared implementation](src/service/LithiumMarketService.sol) retains the
+stored principal for zero-value base supplies, transfers and withdrawals. A
+transfer preserves both accounts. This avoids rounding principal through the
+interest index when no units move. Interest can still accrue. Historical
+principal totals and all four proxy addresses remain unchanged by the upgrade.
+
+Use `isActionPaused(uint8)` to check the effective status of a specific action.
+The original pause getters report the market-wide flags only.
+
+| Value | Action |
+| --- | --- |
+| 0 | Supply the base asset or repay debt |
+| 1 | Deposit collateral |
+| 2 | Withdraw supplied base assets |
+| 3 | Borrow |
+| 4 | Withdraw collateral |
+| 5 | Transfer a supplied balance |
+| 6 | Transfer that creates debt |
+| 7 | Transfer collateral |
+
+When supply is positive, new borrowing cannot push utilization above 200%.
+The 90% interest rate kink sets the point where rates begin to rise faster.
 
 ## Build and test
 
@@ -29,9 +47,11 @@ test tokens before running the cross-compiler integration suite:
 ```sh
 git submodule update --init --recursive
 forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol
+(cd vaults && forge build src/NativeLendingFeeVault.sol)
 cd comet
 forge fmt --check
-forge build --sizes --skip test --skip script
+forge build --sizes --skip test --skip script --extra-output storageLayout
+node script/check-service-layout.mjs
 forge test -vvv
 node script/check-market-boundaries.mjs
 node research/rate-simulation.mjs
@@ -48,22 +68,23 @@ the explicit RPC settings documented in their test files.
 - [USDT](deployments/liteforge-usdt.json)
 - [Native zkLTC](deployments/liteforge-zkltc.json)
 - [USDT faucet token](../deployments/liteforge-lith-usdt-token.json)
-- [Collateral cap upgrades and current implementations](deployments/liteforge-collateral-cap-upgrades.json)
+- [Bridged USDC](deployments/liteforge-via-usdc.json)
+- [Historical collateral cap upgrades](deployments/liteforge-collateral-cap-upgrades.json)
+- [Current implementations and upgrade transactions](deployments/liteforge-service-upgrades.json)
 
-The creation manifests above are historical. Apply the cap upgrade record to
-identify the current implementations behind the same three proxies. Its
-transactions replace only the implementation pointer, without an initializer.
-Collateral, supplied balances, debts, and allowances are preserved.
-Users do not need a refund, reset, or redeposit to use the new capacity.
+On December 15, 2026, the LiteForge proxies switched to the service
+implementations without initialization or asset transfers. Users retain
+their collateral, lending positions and allowances.
 
 | Market | Collateral cap across all wallets |
 | --- | ---: |
 | USDC | 1,000 zkLTC |
 | USDT | 1,000 zkLTC |
+| Bridged USDC | 1,000 zkLTC |
 | zkLTC | 1,000,000 USDC |
 
 Each cap is shared by all wallets in that market, not granted to each user.
-The two zkLTC collateral caps are independent. A full cap blocks further
+The three zkLTC collateral caps are independent. A full cap blocks further
 collateral deposits; existing positions and withdrawal checks remain in place.
 Increasing it does not add lending cash, reserves, or liquidation buyers.
 Caps constrain the exposure that may need liquidation during a common shock.
@@ -75,7 +96,7 @@ they are not a production risk assessment. Mainnet activation requires measured
 liquidation liquidity, funded reserves and liquidators, and approved loss limits.
 Any revised mainnet amounts must be tested through this same schedule first.
 
-All three markets use 60% borrowing and 70% liquidation thresholds.
+All four markets use 60% borrowing and 70% liquidation thresholds.
 Their risk settings are for valueless LiteForge testing. Target reserves are a
 collateral-sale threshold, not proof of a funded reserve balance.
 
@@ -103,15 +124,19 @@ node script/prepare-cap-upgrade-build.mjs /path/to/solc-0.8.15 /tmp/lithium-cap-
 node script/check-cap-upgrades.mjs
 ```
 
-Explorer verification of these current implementations is deferred. The
-historical verification commands above do not verify the cap upgrades.
+The compiler inputs above describe the earlier implementations. For the
+service release, compare the creation input and runtime hashes against the
+[service deployment record](deployments/liteforge-service-upgrades.json).
 
 ## Testnet assets
 
 The [repository faucet table](../README.md#testnet-faucets) lists the Lithium
 USDC and Lithium USDT contracts and their supported uses. Both are unbacked,
 six-decimal test tokens. The [application faucet](https://www.lithiumlend.com/app/faucet)
-allows 10,000 of each token per wallet every 24 hours with independent cooldowns.
+uses a [dispenser](../src/testnet/LiteForgeTokenDispenser.sol) that sends
+100 of each token per wallet every 24 hours with independent cooldowns.
+It can refill its inventory through the underlying test tokens' faucets.
+Bridged USDC has a separate token address and market.
 Claims need native zkLTC gas and no token approval. Native zkLTC comes from the
 [LitVM portal](https://testnet.litvm.com).
 
@@ -119,8 +144,8 @@ Claims need native zkLTC gas and no token approval. Native zkLTC comes from the
 
 Use the selected market's proxy and base-asset decimals. An approval or position
 in one market does not grant allowance or collateral in another. Native base
-transactions must use the payable methods exposed by `LithiumNativeBaseComet`;
-the inherited nonpayable collateral-purchase method is disabled.
+transactions must use the payable methods exposed by `LithiumNativeService`.
+The inherited nonpayable collateral-purchase method is disabled.
 
 Price adapters require valid, fresh source rounds and normalize prices to eight
 decimals. Native liquidity reads must use `accountedNative()`. Forced donations

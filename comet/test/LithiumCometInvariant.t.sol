@@ -56,7 +56,7 @@ contract NativeCashHandler is Test {
 contract LithiumCometInvariantTest is LithiumCometFixture {
     NativeCashHandler internal handler;
 
-    function setUp() public override {
+    function setUp() public virtual override {
         super.setUp();
         handler = new NativeCashHandler(comet, usdc);
         bytes4[] memory selectors = new bytes4[](5);

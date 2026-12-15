@@ -7,6 +7,8 @@ for (const [name, directory] of [
   ["LithiumComet", "comet/out"],
   ["LithiumUSDTComet", "comet/out"],
   ["LithiumNativeBaseComet", "comet/out"],
+  ["LithiumStableService", "comet/out"],
+  ["LithiumNativeService", "comet/out"],
   ["CometExt", "comet/out"],
   ["LithiumUSDC", "out"],
   ["LithiumUSDT", "out"],

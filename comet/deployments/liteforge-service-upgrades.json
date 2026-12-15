@@ -1,0 +1,81 @@
+{
+  "chainId": 4441,
+  "markets": [
+    {
+      "id": "usdc",
+      "proxy": "0x9AAF693E76547ab9423D680890F5c8432C4c9619",
+      "admin": "0x7d82967D84079c84fF69766d566101a20b562dBa",
+      "previousImplementation": "0xC6c750C1aFb7fa17c24e13EBba2ea463F6cb5Fd4",
+      "implementation": "0xa66Ea1BF22Db3D96b83A3eF9B262fE494352bBb3",
+      "runtimeCodeHash": "0x0544760cf274c1dbf4119cc4380ebca95d5a63362a4875c6a5aa664ca3631474",
+      "creationInputHash": "0x4f9137191e54e7d9ba183c3dfe3c5dcd95de8ce617f118fa29b3a9a78535d330",
+      "assetList": "0xaa662648A00f5c2F628Ed48bCaCBc83Fc30A9696",
+      "assetListCodeHash": "0x3aa88863f3699912f994d0141b50903345ed3e5f1fb882de4534c2a710ab4785",
+      "deployment": {
+        "hash": "0xa2c01f8d63eea86e03c330b829987af4f9f5805c98a65ed7f08fe9c6a0672c7f",
+        "block": 81609242
+      },
+      "upgrade": {
+        "hash": "0xf550fe2252b5ed10a138cb256b3cb7a46c5c4aabac160b819dd182f01be8491c",
+        "block": 81609337
+      }
+    },
+    {
+      "id": "usdt",
+      "proxy": "0x5AbB1216c61b36518a37Cd6dCC4733bf9aFe3895",
+      "admin": "0x573a573f2e45cB159358e49E0894bBB56E355765",
+      "previousImplementation": "0x1694a4832ab52d83ABc0A4a63601E97000edE98b",
+      "implementation": "0xA7b4764D339456e33329E42d488BCF309FE9cd39",
+      "runtimeCodeHash": "0x7d0d7a9e482a732b66a8a115c2ed0895222354440f7945cd4b399a9557dc415d",
+      "creationInputHash": "0x96ad63da2bf78a1f0173c2ec1218d804b159f4dd160b9ea5d2cf6d8f2efc161a",
+      "assetList": "0xA0808Ef9Ee5592eABbB525c1e62D4226Bb75F2A3",
+      "assetListCodeHash": "0x482efa3a2f0a4cf6f92003283a88253273a9ab3040af252ecc4957296d2272f1",
+      "deployment": {
+        "hash": "0x64d07022669b273d210e7ee33e07cf3be925a4b6cc9c5073ec716b0ab9f2920b",
+        "block": 81609244
+      },
+      "upgrade": {
+        "hash": "0xc15d7bf07a80e9d5e9110a571e45de3a6e52bc276ee2aaf3ad3d2dd4c9080e40",
+        "block": 81609338
+      }
+    },
+    {
+      "id": "zkltc",
+      "proxy": "0x2CF2179ff3732bd681eA59b339abF86a57922d3F",
+      "admin": "0xa2b2237d46cd974396e7595a837CBc0609F592fd",
+      "previousImplementation": "0xfB6aDDA5F80B88eB8777c616aB7e4c7E09cE1F53",
+      "implementation": "0xC183d352Cc39D1D730DFAA1809761380F9109e90",
+      "runtimeCodeHash": "0xac3715c27b385c09517d61cb3944fa234bb4381b81bb9ffe4d55e4cbd0cf5e79",
+      "creationInputHash": "0x9c1c5ff4fbe81c1e8082bd2f14c63583318c40c1a77c4474cef4a6e5cdeaa260",
+      "assetList": "0x4D1158D5C6F457bC349fBD2AEf13212EE87FBbe2",
+      "assetListCodeHash": "0x2e745c042f51d3f15e88ff1f3eb3f6c7df4370703874461a428271c7143b2260",
+      "deployment": {
+        "hash": "0xf271b96f69232f853bb2fc069370ffc9bf8467d8103a1badb3a850ce9c335b05",
+        "block": 81609246
+      },
+      "upgrade": {
+        "hash": "0x1d578958824e9628bfb1f771cb18f105249cad114db78d1dc51ae240914637fb",
+        "block": 81609340
+      }
+    },
+    {
+      "id": "via",
+      "proxy": "0x3e05d1d899625A92c4F177214BD6c25f653f4d93",
+      "admin": "0x13d5F52D6663ce90F5F681b74a54B9E75B6Fa8F4",
+      "previousImplementation": "0x03b3C967145dC712D9B7fC51dFdA53056ED38fCC",
+      "implementation": "0x179Db22455D00024d1BcFc47717A3eE01ed0a1ac",
+      "runtimeCodeHash": "0x150cabb2462c0d03509edc62b16f39c0fe9d9eb45d687aac9da1a5fac7b5b486",
+      "creationInputHash": "0x23a6de4da40cc9fa6209c8b7ca9b667a23189c4665dd5ab2b1132ef2b8a21255",
+      "assetList": "0x6D8518eBD1b620a6Dd65FD651AEb6A845e424b3b",
+      "assetListCodeHash": "0xb78363f6696e3b71f1da420c97efaac0cae028505f2893f402bfa79b10f8b950",
+      "deployment": {
+        "hash": "0x92b624f7443d2cc2142627307169c29a3367fd582d0e7fe9a4928dd6af463476",
+        "block": 81609248
+      },
+      "upgrade": {
+        "hash": "0x7d22cae91c288241ea7f74cdcd8b18e6440f4bbb09be536a52d29332ea1637cb",
+        "block": 81609341
+      }
+    }
+  ]
+}

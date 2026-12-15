@@ -311,7 +311,7 @@ contract LithiumCometTest is LithiumCometFixture {
         assertEq(usdc.balanceOf(address(comet)), 1_000_000e6 + 1);
     }
 
-    function testBaseSupplyEarnsInterest() public {
+    function testBaseSupplyEarnsInterest() public virtual {
         uint256 beforeBalance = comet.balanceOf(address(this));
         vm.warp(block.timestamp + 365 days);
         comet.accrueAccount(address(this));

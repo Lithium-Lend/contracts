@@ -113,7 +113,7 @@ contract NativeBaseHandler is Test {
 contract LithiumNativeBaseInvariantTest is NativeBaseFixture {
     NativeBaseHandler internal handler;
 
-    function setUp() public override {
+    function setUp() public virtual override {
         super.setUp();
         handler = new NativeBaseHandler(market, usdc, ltcSource, usdSource);
         bytes4[] memory selectors = new bytes4[](9);

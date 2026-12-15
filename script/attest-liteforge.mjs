@@ -1,4 +1,5 @@
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { writeFileSync, mkdirSync } from 'node:fs';
+import { expectedDeployment } from './lib/service-deployment.mjs';
 import { resolve, dirname } from 'node:path';
 import assert from 'node:assert/strict';
 import { captureSnapshot, compareSnapshot, rpcClient, json } from './lib/chain-attestation.mjs';
@@ -12,12 +13,12 @@ for (let i = 0; i < argv.length; i++) {
   options[name] = name === '--fail-on-health' ? true : argv[++i];
   assert(options[name] !== undefined, `Missing value ${name}`);
 }
-const expected = JSON.parse(readFileSync(new URL('../comet/config/liteforge-attestation.json', import.meta.url)));
 let tag = 'latest';
 if (options['--block']) {
   assert.match(options['--block'], /^\d+$/, 'Block must be a decimal number');
   tag = `0x${BigInt(options['--block']).toString(16)}`;
 }
+const expected = expectedDeployment(tag);
 const output = resolve(options['--output'] ?? 'attestation/latest.json');
 mkdirSync(dirname(output), { recursive: true });
 try {
