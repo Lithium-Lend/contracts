@@ -1,7 +1,7 @@
 {
   "analyzer": "0.11.6",
-  "reviewedAt": "2026-10-29",
-  "analysisInputSha256": "835a2f1806d579c9cb21a04065d814782a413bd36f67fc115c2b96ae9458b360",
+  "reviewedAt": "2026-12-15",
+  "analysisInputSha256": "2bf517520232281eb85a94ab85a3afdaf9c00dd23455630d3f3e80c98c0b3a2a",
   "accepted": [
     {
       "id": "6e653c856f362774ec34fb530e5b4a961582f85c66ecaba8f59d81ed067b9802",
@@ -93,6 +93,125 @@
       "impact": "Medium",
       "location": "LithiumComet.getPrice(address) (src/LithiumComet.sol#401-405) ignores return value by (None,price,None,None,None) = IPriceFeed(priceFeed).latestRoundData() (src/LithiumComet.sol#402)",
       "reason": "Pinned LithiumCometPriceFeed adapters validate freshness, positivity, and round completeness before markets consume the price."
+    },
+    {
+      "id": "03e5bb3adeb9d3bd93fb55bc565fc2ad4199e821faa96245c7877470587ceafc",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "location": "Reentrancy in LithiumNativeService.doTransferOut(address,address,uint256) (src/service/LithiumNativeService.sol#78-113):",
+      "reason": "Service entry points guard principal changes and accrueAccount against reentry. These balance reads verify the exact token delta around a transfer and revert on a mismatch. This depends on the configured token reporting honest balances."
+    },
+    {
+      "id": "489b032aa7fd548a2cc1264682ed95b61a56daeeca5f534d2859e6513331b1e9",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "location": "Reentrancy in LithiumNativeService.doTransferIn(address,address,uint256) (src/service/LithiumNativeService.sol#45-76):",
+      "reason": "Service entry points guard principal changes and accrueAccount against reentry. These balance reads verify the exact token delta around a transfer and revert on a mismatch. This depends on the configured token reporting honest balances."
+    },
+    {
+      "id": "82da2ebd5cc430f57b37f5a7748b2322192a8013f7d057d1938831f5b186071a",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "location": "Reentrancy in LithiumStableService.doTransferIn(address,address,uint256) (src/service/LithiumStableService.sol#35-64):",
+      "reason": "Service entry points guard principal changes and accrueAccount against reentry. These balance reads verify the exact token delta around a transfer and revert on a mismatch. This depends on the configured token reporting honest balances."
+    },
+    {
+      "id": "b15c6788c9f0c0352fdd0a380eecd9380a7f2057d4d1c4651863ed080b4f8258",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "location": "Reentrancy in LithiumNativeService.doTransferOut(address,address,uint256) (src/service/LithiumNativeService.sol#78-113):",
+      "reason": "Service entry points guard principal changes and accrueAccount against reentry. These balance reads verify the exact token delta around a transfer and revert on a mismatch. This depends on the configured token reporting honest balances."
+    },
+    {
+      "id": "e8bee5382b5832b10600d6b701dd72c9601e5ca9a9cede08b778d744adf7cad0",
+      "check": "reentrancy-balance",
+      "impact": "High",
+      "location": "Reentrancy in LithiumStableService.doTransferOut(address,address,uint256) (src/service/LithiumStableService.sol#66-96):",
+      "reason": "Service entry points guard principal changes and accrueAccount against reentry. These balance reads verify the exact token delta around a transfer and revert on a mismatch. This depends on the configured token reporting honest balances."
+    },
+    {
+      "id": "29c37c69c164d6c47d97b40e9344036ec459fc6a8f3be0ab2f443f9c432eb0ac",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "location": "LithiumStableService.controls (src/service/LithiumStableService.sol#12) is never initialized. It is used in:",
+      "reason": "The appended controls slot intentionally starts at zero. The authorized setters write through the storage reference returned by _controls(). Zero leaves all existing global pause flags in force."
+    },
+    {
+      "id": "6b728bd2e30f4631e01fb6cbdd346d861f7170400b44059a7b3e04361856b71f",
+      "check": "uninitialized-state",
+      "impact": "High",
+      "location": "LithiumNativeService.controls (src/service/LithiumNativeService.sol#15) is never initialized. It is used in:",
+      "reason": "The appended controls slot intentionally starts at zero. The authorized setters write through the storage reference returned by _controls(). Zero leaves all existing global pause flags in force."
+    },
+    {
+      "id": "26f9d8ceb621ecb337434d43bd7f9031eb697cdb0ee5cc210f64c4a9b450114f",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumStableService.doTransferIn(address,address,uint256) (src/service/LithiumStableService.sol#35-64) uses a dangerous strict equality:",
+      "reason": "Native deposits require the sender to supply exactly the declared nonzero value. This compares the call value, independent of the contract balance."
+    },
+    {
+      "id": "3fa4d5e30638b86e640ae13df61f22247034ce798cca00dadccdfb1a092f668e",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.updateAssetsIn(address,CometCore.AssetInfo,uint128,uint128) (src/service/LithiumMarketService.sol#729-754) uses a dangerous strict equality:",
+      "reason": "Clearing the collateral membership bit requires the entire position to have been removed."
+    },
+    {
+      "id": "4972075dd5d8402aa8131e8f536f3d1b6425eec1cf06808c417a3dba05f95a99",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.transferBase(address,address,uint256) (src/service/LithiumMarketService.sol#971-1012) uses a dangerous strict equality:",
+      "reason": "An effective amount of zero preserves the stored principal exactly. Converting the accrued balance back to principal here would introduce rounding loss."
+    },
+    {
+      "id": "583b8a7d69d80ac202425ddaaaed9d3f6793b32d34fe9ecd5903fb7a27009599",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.supplyBase(address,address,uint256) (src/service/LithiumMarketService.sol#852-875) uses a dangerous strict equality:",
+      "reason": "An effective amount of zero preserves the stored principal exactly. Converting the accrued balance back to principal here would introduce rounding loss."
+    },
+    {
+      "id": "6ab4b7351cc598f5ec8eb4fb406144e8986ef683009c10a4c7479e9bbf2b1c15",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.transferBase(address,address,uint256) (src/service/LithiumMarketService.sol#971-1012) uses a dangerous strict equality:",
+      "reason": "An effective amount of zero preserves the stored principal exactly. Converting the accrued balance back to principal here would introduce rounding loss."
+    },
+    {
+      "id": "c9bca81461636f667da7dccec13b0115c2d9d5aef0c4f49d7289e41906e010b4",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.accruedInterestIndices(uint256) (src/service/LithiumMarketService.sol#379-397) uses a dangerous strict equality:",
+      "reason": "The zero-utilization branch prevents positive supply accrual when present supply already reaches available base cash. The cash comparison uses an inequality."
+    },
+    {
+      "id": "d19f401fc7acceb385e6319b8aef77b1e94c0b95b07d983043204f33104fd252",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.getUtilization() (src/service/LithiumMarketService.sol#473-481) uses a dangerous strict equality:",
+      "reason": "A zero denominator has defined utilization of zero. The check prevents division by zero."
+    },
+    {
+      "id": "e56993b97762fdbd92c85b976be0b0be27a8b510fe48548f61b08bf322fea3b6",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumMarketService.withdrawBase(address,address,uint256) (src/service/LithiumMarketService.sol#1093-1124) uses a dangerous strict equality:",
+      "reason": "An effective amount of zero preserves the stored principal exactly. Converting the accrued balance back to principal here would introduce rounding loss."
+    },
+    {
+      "id": "f43b673cc3fe6c178d08194d41e7d530af25d23fc7963c0185d8810f8902e200",
+      "check": "incorrect-equality",
+      "impact": "Medium",
+      "location": "LithiumNativeService.doTransferIn(address,address,uint256) (src/service/LithiumNativeService.sol#45-76) uses a dangerous strict equality:",
+      "reason": "Native deposits require the sender to supply exactly the declared nonzero value. This compares the call value, independent of the contract balance."
+    },
+    {
+      "id": "1a1e3c6a3c587ebb4d9eb0603714fa97962a79e1fb327947f0b681549857cf89",
+      "check": "unused-return",
+      "impact": "Medium",
+      "location": "LithiumMarketService.getPrice(address) (src/service/LithiumMarketService.sol#488-492) ignores return value by (None,price,None,None,None) = IPriceFeed(priceFeed).latestRoundData() (src/service/LithiumMarketService.sol#489)",
+      "reason": "The configured LithiumCometPriceFeed checks timestamp, age, answer and round completeness before the market reads the returned price."
     }
   ]
 }

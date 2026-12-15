@@ -47,6 +47,7 @@ export function rpcClient(url, fetcher = fetch) {
     const requestId = ++id;
     let last;
     for (let attempt = 0; attempt < 3; attempt++) {
+      if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 500 * attempt));
       try {
         const response = await fetcher(url, {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -131,7 +132,14 @@ export async function captureSnapshot(rpc, expected, blockTag = 'latest') {
   const data = new Map();
   const call = async (to, signature, args = []) => {
     const key = `${to.toLowerCase()}:${signature}:${args.join(',')}`;
-    if (!data.has(key)) data.set(key, await rpc('eth_call', [{ to, data: cast(['calldata', signature, ...args.map(String)]) }, block]));
+    if (!data.has(key)) {
+      const request = { to, data: cast(['calldata', signature, ...args.map(String)]) };
+      try {
+        data.set(key, await rpc('eth_call', [request, block]));
+      } catch (cause) {
+        throw new Error(`Read failed: ${signature} at ${to} in block ${block}`, { cause });
+      }
+    }
     return data.get(key);
   };
   for (const component of expected.components) {
