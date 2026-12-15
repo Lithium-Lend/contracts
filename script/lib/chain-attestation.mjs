@@ -101,6 +101,7 @@ export function compareSnapshot(snapshot, expected) {
       compare(`${want.id}.${field}`, actual[field], want[field]);
     }
     for (const [name, value] of Object.entries(actual.paused)) if (value) alerts.push({ level: 'warning', code: `${name}-paused`, market: want.id });
+    if (actual.collateralDeactivated) alerts.push({ level: 'warning', code: 'collateral-deactivated', market: want.id });
     alerts.push(...evaluateMarketHealth(actual, expected.healthPolicy));
   }
   for (const want of expected.oracles) {
@@ -156,6 +157,17 @@ export async function captureSnapshot(rpc, expected, blockTag = 'latest') {
     for (const name of ['Supply', 'Transfer', 'Withdraw', 'Absorb', 'Buy']) {
       const flag = word(await call(proxy, `is${name}Paused()`));
       assert(flag <= 1n, 'Invalid ABI boolean'); item.paused[name.toLowerCase()] = flag === 1n;
+    }
+    if (market.serviceControls) {
+      const actions = ['baseSupply', 'collateralSupply', 'lenderWithdrawal', 'borrow', 'collateralWithdrawal', 'lenderTransfer', 'borrowTransfer', 'collateralTransfer'];
+      for (const [index, name] of actions.entries()) {
+        const flag = word(await call(proxy, 'isActionPaused(uint8)', [index]));
+        assert(flag <= 1n, 'Invalid action flag');
+        item.paused[name] = flag === 1n;
+      }
+      const deactivated = word(await call(proxy, 'isCollateralDeactivated()'));
+      assert(deactivated <= 1n, 'Invalid collateral status');
+      item.collateralDeactivated = deactivated === 1n;
     }
     snapshot.markets.push(item);
   }

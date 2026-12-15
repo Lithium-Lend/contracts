@@ -1,6 +1,6 @@
 # Lithium Contracts
 
-Smart contracts for Lithium's independent USDC, USDT, and native zkLTC lending
+Smart contracts for Lithium's independent USDC, USDT, bridged USDC and native zkLTC lending
 markets on LitVM. Each market has one borrowable asset and one collateral asset.
 
 ## LiteForge deployment
@@ -14,11 +14,12 @@ markets on LitVM. Each market has one borrowable asset and one collateral asset.
 
 | Market | Borrowable asset | Collateral | Contract |
 | --- | --- | --- | --- |
-| USDC | Lithium USDC | Native zkLTC | [`0x9AAF...c9619`](https://liteforge.explorer.caldera.xyz/address/0x9AAF693E76547ab9423D680890F5c8432C4c9619) |
-| USDT | Lithium USDT | Native zkLTC | [`0x5AbB...3895`](https://liteforge.explorer.caldera.xyz/address/0x5AbB1216c61b36518a37Cd6dCC4733bf9aFe3895) |
-| zkLTC | Native zkLTC | Lithium USDC | [`0x2CF2...2d3F`](https://liteforge.explorer.caldera.xyz/address/0x2CF2179ff3732bd681eA59b339abF86a57922d3F) |
+| USDC | Lithium USDC | Native zkLTC | [`0x9AAF...c9619`](https://explorer.testnet.liteforge.zeeve.net/address/0x9AAF693E76547ab9423D680890F5c8432C4c9619) |
+| USDT | Lithium USDT | Native zkLTC | [`0x5AbB...3895`](https://explorer.testnet.liteforge.zeeve.net/address/0x5AbB1216c61b36518a37Cd6dCC4733bf9aFe3895) |
+| zkLTC | Native zkLTC | Lithium USDC | [`0x2CF2...2d3F`](https://explorer.testnet.liteforge.zeeve.net/address/0x2CF2179ff3732bd681eA59b339abF86a57922d3F) |
+| Bridged USDC | USDC.arb | Native zkLTC | [`0x3e05...f4d93`](https://explorer.testnet.liteforge.zeeve.net/address/0x3e05d1d899625A92c4F177214BD6c25f653f4d93) |
 
-All three markets use a 60% borrowing limit and a 70% liquidation threshold.
+All four markets use a 60% borrowing limit and a 70% liquidation threshold.
 The additional markets' creation records start with zero supplied liquidity
 and zero funded reserves. Those are historical snapshots, not current balances.
 Borrowing requires available liquidity in the selected market's lending asset.
@@ -27,8 +28,8 @@ Borrowing requires available liquidity in the selected market's lending asset.
 
 | Token | Contract | Uses |
 | --- | --- | --- |
-| Lithium USDC (lithUSDC) | [0xc4361F046d767615ea70b8C65f7740CEB775Bbed](https://liteforge.explorer.caldera.xyz/address/0xc4361F046d767615ea70b8C65f7740CEB775Bbed) | Supply or repay USDC; collateral for zkLTC borrowing |
-| Lithium USDT (lithUSDT) | [0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39](https://liteforge.explorer.caldera.xyz/address/0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39) | Supply or repay USDT |
+| Lithium USDC (lithUSDC) | [0xc4361F046d767615ea70b8C65f7740CEB775Bbed](https://explorer.testnet.liteforge.zeeve.net/address/0xc4361F046d767615ea70b8C65f7740CEB775Bbed) | Supply or repay USDC; collateral for zkLTC borrowing |
+| Lithium USDT (lithUSDT) | [0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39](https://explorer.testnet.liteforge.zeeve.net/address/0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39) | Supply or repay USDT |
 
 Both are six-decimal, unbacked test tokens, not Circle or Tether assets. Each
 wallet can claim 10,000 of each token every 24 hours, with separate cooldowns,
@@ -41,11 +42,14 @@ the [LitVM testnet portal](https://testnet.litvm.com).
 The collateral caps are 1,000 zkLTC in each stablecoin market and 1,000,000 USDC
 in the zkLTC market. Each limit applies to all collateral in that market, across
 all wallets. The [cap upgrade record](comet/deployments/liteforge-collateral-cap-upgrades.json)
-records the current implementations. Market addresses and positions are retained.
+records the earlier cap changes. The [service release](comet/deployments/liteforge-service-upgrades.json)
+lists the current implementations, asset lists, code hashes and upgrade transactions.
+Market addresses and positions are retained.
 Users do not need to withdraw and redeposit. A higher cap adds collateral room,
 not lending liquidity, reserve funding, or liquidator funding. The USDC and USDT
 markets have separate caps even though both accept zkLTC. No aggregate base
-supply or borrow caps are imposed.
+supply or borrow caps are imposed. New borrowing is subject to a 200%
+utilization limit when the supply denominator is positive.
 These are testnet capacity limits and candidate mainnet limits; production use
 requires the liquidity and funding review in the
 [shared schedule](comet/config/shared-collateral-caps.json).
@@ -80,6 +84,7 @@ run the test suites:
 git submodule update --init --recursive
 forge fmt --check
 forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol
+(cd vaults && forge build src/NativeLendingFeeVault.sol)
 forge test -vvv
 cd comet
 forge fmt --check
@@ -97,9 +102,9 @@ node research/additional-market-simulation.mjs --check
 
 The USDT token is source-verified on LiteForge. Full explorer verification of
 the market contracts is incomplete; the manifests record individual results.
-Verification of the current cap upgrade implementations is deferred. The
-supplied compiler manifests reproduce the complete deployment inputs, including
-Solidity metadata.
+The service release preserves principal when a base operation moves zero units.
+The [market guide](comet/README.md) describes the action-specific pause checks
+and the new interfaces.
 
 Applications can pin a repository commit and consume the interfaces in `abi/`
 alongside its deployment manifests. Comet proxies expose both their market
@@ -108,9 +113,8 @@ exported interfaces with the compiled artifacts.
 
 The explorer publication script checks the exact source hashes and recorded
 creation transactions before submitting source metadata. The commands below
-target the historical USDC deployment, not its later cap upgrade. Use the
-[cap upgrade record](comet/deployments/liteforge-collateral-cap-upgrades.json)
-and its compiler manifest to identify current implementations:
+target the historical USDC deployment. The later cap and service upgrades have
+separate deployment records.
 
 ```sh
 cd comet

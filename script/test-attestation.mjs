@@ -2,8 +2,26 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { compareSnapshot, evaluateMarketHealth, word, address, abiString, rpcClient } from './lib/chain-attestation.mjs';
+import { expectedDeployment } from './lib/service-deployment.mjs';
 
 const expected = JSON.parse(readFileSync(new URL('../comet/config/liteforge-attestation.json', import.meta.url)));
+test('service implementations and asset lists take effect at each proxy upgrade block', () => {
+  const upgrades = JSON.parse(readFileSync(new URL('../comet/deployments/liteforge-service-upgrades.json', import.meta.url)));
+  assert.deepEqual(expectedDeployment(expected.referenceBlock.number), expected);
+  for (const change of upgrades.markets) {
+    const before = expectedDeployment(change.upgrade.block - 1);
+    const after = expectedDeployment(change.upgrade.block);
+    const original = before.markets.find(m => m.id === change.id);
+    if (original) assert.equal(original.implementation.toLowerCase(), change.previousImplementation.toLowerCase());
+    const market = after.markets.find(m => m.id === change.id);
+    assert.equal(market.implementation, change.implementation);
+    assert.equal(market.assetList, change.assetList);
+    assert.equal(after.components.find(c => c.address === market.implementation).codeHash, change.runtimeCodeHash);
+    assert.equal(after.components.find(c => c.address === market.assetList).codeHash, change.assetListCodeHash);
+    assert.equal(market.liquidateCollateralFactor, '700000000000000000');
+  }
+  assert.deepEqual(expectedDeployment('latest'), expectedDeployment(upgrades.markets.at(-1).upgrade.block));
+});
 function fixture() {
   return {
     chainId: 4441, timestamp: 1800000000,

@@ -18,6 +18,7 @@ build output, or deployment signing material.
 ```sh
 forge fmt --check
 forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol
+(cd vaults && forge build src/NativeLendingFeeVault.sol)
 forge test -vvv --threads 1
 cd comet
 forge fmt --check

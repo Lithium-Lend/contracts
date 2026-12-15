@@ -59,9 +59,13 @@ jobs:
       - name: Build token and dispenser artifacts
         working-directory: .
         run: forge build src/testnet/LithiumUSDC.sol src/testnet/LithiumUSDT.sol src/testnet/LiteForgeTokenDispenser.sol
+      - name: Build native vault for Comet integration tests
+        working-directory: vaults
+        run: forge build src/NativeLendingFeeVault.sol
       - run: forge lint --color never
       - run: forge fmt --check
-      - run: forge build --sizes --skip test --skip script
+      - run: forge build --sizes --skip test --skip script --extra-output storageLayout
+      - run: node script/check-service-layout.mjs
       - run: node script/verify-liteforge.mjs --check
       - run: node script/check-market-boundaries.mjs
       - name: Test deployment attestation controls

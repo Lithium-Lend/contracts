@@ -14,7 +14,7 @@ contract LithiumUSDTCometTest is NativeBaseFixture {
     LithiumUSDTComet internal usdtMarket;
     AdditionalMarketToken internal usdt;
 
-    function setUp() public override {
+    function setUp() public virtual override {
         super.setUp();
         usdt = new AdditionalMarketToken(6);
         CometConfiguration.Configuration memory c = config;

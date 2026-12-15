@@ -54,5 +54,29 @@ collateral-purchase entry point reverts. Interest, principal, permission,
 health-check, and liquidation formulas retain the pinned Comet model.
 Neither new contract changes the historical USDC implementation or deployment.
 
+## Single-collateral service implementations
+
+The contracts under `src/service` derive from the two Lithium implementations
+above. They retain the dependency at `f766f51583c23acc33b2a7824654ef2029a96804`
+and adapt parts of the Compound Foundation's
+[Comet service patch](https://github.com/Compound-Foundation/comet/pull/36)
+merged at `9022b678ab2ff8fd3c2047045127503876dcdaaf`.
+
+- Both implementations share the lending logic. They retain separate transfer,
+  reserve and collateral accounting for ERC-20 and native base assets.
+- Each market appends action pauses and the status of its sole collateral
+  after all existing cash balances. The original global pauses still apply.
+- New borrowing and internal transfers that originate debt use the 200%
+  utilization check. The transfer calculation excludes newly credited supply.
+  As in Comet, the ratio check applies when the denominator is positive.
+- Collateral operations accrue interest for the affected accounts. Zero
+  principal on either side stops that index from accruing. The public rate
+  functions continue to quote the configured curves at any utilization.
+- A base operation that moves zero units preserves principal without a
+  second conversion through the interest index. Historical totals are retained.
+- Both asset lists require positive collateral and liquidation factors.
+  Deactivation preserves pricing for liquidations. It does not retire the
+  price feed or change the collateral factors.
+
 These modifications have not received an independent audit. Tests of Lithium's
 changes do not constitute upstream certification or an audit.

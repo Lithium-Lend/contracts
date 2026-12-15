@@ -12,8 +12,10 @@ optimizer_runs = 200
 via_ir = true
 fs_permissions = [
   { access = "read", path = "./config" },
+  { access = "read", path = "./cache/service-fork.json" },
   { access = "read", path = "./deployments/liteforge-lith-usdc.json" },
   { access = "read", path = "../out/LithiumUSDC.sol/LithiumUSDC.json" },
+  { access = "read", path = "../vaults/out/NativeLendingFeeVault.sol/NativeLendingFeeVault.json" },
 ]
 remappings = ["comet/=../lib/comet/contracts/", "forge-std/=../lib/forge-std/src/"]
 
