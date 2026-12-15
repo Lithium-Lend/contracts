@@ -31,9 +31,9 @@ Borrowing requires available liquidity in the selected market's lending asset.
 | Lithium USDC (lithUSDC) | [0xc4361F046d767615ea70b8C65f7740CEB775Bbed](https://explorer.testnet.liteforge.zeeve.net/address/0xc4361F046d767615ea70b8C65f7740CEB775Bbed) | Supply or repay USDC; collateral for zkLTC borrowing |
 | Lithium USDT (lithUSDT) | [0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39](https://explorer.testnet.liteforge.zeeve.net/address/0xb341d9bce2C1Cee5ed2cD8B26d0F9EB420272A39) | Supply or repay USDT |
 
-Both are six-decimal, unbacked test tokens, not Circle or Tether assets. Each
-wallet can claim 10,000 of each token every 24 hours, with separate cooldowns,
-through the [Lithium faucet](https://www.lithiumlend.com/app/faucet). Claims
+Both are six-decimal, unbacked test tokens. The [Lithium faucet](https://www.lithiumlend.com/app/faucet)
+uses a [dispenser](src/testnet/LiteForgeTokenDispenser.sol) that sends 100 of
+each token per wallet every 24 hours, with separate cooldowns. Claims
 require zkLTC for gas and no token approval. Native zkLTC is available through
 the [LitVM testnet portal](https://testnet.litvm.com).
 

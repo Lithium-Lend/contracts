@@ -133,7 +133,10 @@ service release, compare the creation input and runtime hashes against the
 The [repository faucet table](../README.md#testnet-faucets) lists the Lithium
 USDC and Lithium USDT contracts and their supported uses. Both are unbacked,
 six-decimal test tokens. The [application faucet](https://www.lithiumlend.com/app/faucet)
-allows 10,000 of each token per wallet every 24 hours with independent cooldowns.
+uses a [dispenser](../src/testnet/LiteForgeTokenDispenser.sol) that sends
+100 of each token per wallet every 24 hours with independent cooldowns.
+It can refill its inventory through the underlying test tokens' faucets.
+Bridged USDC has a separate token address and market.
 Claims need native zkLTC gas and no token approval. Native zkLTC comes from the
 [LitVM portal](https://testnet.litvm.com).
 
