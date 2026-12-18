@@ -17,12 +17,12 @@ assert.equal(record.upgradeMethod, 'ProxyAdmin.upgrade(address,address)');
 assert.equal(record.initializerCalled, false);
 assert.equal(record.positionHandling, 'preserved');
 assert.equal(record.capsSha256, sha(read('../config/shared-collateral-caps.json')));
-assert.equal(build.originalInputSha256, baseline.inputSha256);
+assert.equal(build.originalInputSha256, baseline.deploymentInputSha256);
 assert.equal(build.compilerVersion, baseline.compilerVersion);
 assert.deepEqual(Object.keys(input.sources).sort(), Object.keys(build.sourceSha256).sort());
 for (const [path, source] of Object.entries(input.sources)) assert.equal(sha(source.content), build.sourceSha256[path], `Source changed: ${path}`);
 input.settings = build.settings;
-assert.equal(sha(JSON.stringify(input)), build.inputSha256);
+assert.equal(sha(JSON.stringify(input)), build.relativeInputSha256);
 assert.equal(caps.mainnetDeploymentAuthorized, false);
 assert.deepEqual(record.markets.map(market => market.id).sort(), Object.keys(caps.markets).sort());
 for (const market of record.markets) {

@@ -3,6 +3,7 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { assertPortable } from "../../script/check-paths.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const sha256 = value => createHash("sha256").update(value).digest("hex");
@@ -30,15 +31,20 @@ export function additionalVerificationInput() {
   const { manifest, sources } = checkedSources();
   const input = { language: manifest.language, sources, settings: manifest.settings };
   const sourceCode = JSON.stringify(input);
-  assert.equal(sha256(sourceCode), manifest.inputSha256, "Verification input changed");
-  return { sourceCode, compilerVersion: manifest.compilerVersion, inputSha256: manifest.inputSha256 };
+  assertPortable(sourceCode);
+  assert.equal(sha256(sourceCode), manifest.relativeInputSha256, "Verification input changed");
+  return { sourceCode, compilerVersion: manifest.compilerVersion, inputSha256: manifest.relativeInputSha256 };
 }
 
-// Fresh deployments must use these same complete inputs for creation and verification.
-// Existing deployments can have different executable bytes because of import order.
+// Relative source aliases preserve the original order. Keep the two input digests
+// distinct, since the deployment records refer to the original serialized JSON.
 export function additionalCompleteInput() {
   const { manifest, originalSources } = checkedSources();
   const sourceCode = JSON.stringify({ language: manifest.language, sources: originalSources, settings: manifest.completeSettings });
-  assert.equal(sha256(sourceCode), manifest.completeInputSha256, "Complete compiler input changed");
-  return { sourceCode, compilerVersion: manifest.compilerVersion, inputSha256: manifest.completeInputSha256 };
+  assertPortable(sourceCode);
+  assert.equal(sha256(sourceCode), manifest.relativeCompleteInputSha256, "Complete compiler input changed");
+  return {
+    sourceCode, compilerVersion: manifest.compilerVersion, inputSha256: manifest.relativeCompleteInputSha256,
+    deploymentInputSha256: manifest.completeInputSha256,
+  };
 }

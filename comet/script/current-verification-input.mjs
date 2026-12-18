@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { additionalCompleteInput } from './additional-verification-input.mjs';
+import { assertPortable } from '../../script/check-paths.mjs';
 import { cast, same, word } from '../../script/lib/chain-attestation.mjs';
 
 export function currentVerificationEntries() {
@@ -13,8 +14,8 @@ export function currentVerificationEntries() {
   const sourceCode = JSON.stringify(capInput);
   const inputSha256 = createHash('sha256').update(sourceCode).digest('hex');
   const build = JSON.parse(readFileSync(new URL('../deployments/liteforge-cap-upgrade-build.json', import.meta.url)));
-  assert.equal(inputSha256, build.inputSha256, 'Cap deployment compiler input changed');
-  const capCompilation = { sourceCode, inputSha256, compilerVersion: additional.compilerVersion };
+  assert.equal(inputSha256, build.relativeInputSha256, 'Cap reproduction input changed');
+  const capCompilation = { sourceCode, inputSha256, deploymentInputSha256: build.inputSha256, compilerVersion: additional.compilerVersion };
   const upgrades = JSON.parse(readFileSync(new URL('../deployments/liteforge-collateral-cap-upgrades.json', import.meta.url)));
   const entries = [];
   for (const market of upgrades.markets) {
@@ -32,7 +33,7 @@ export function currentVerificationEntries() {
   }
   for (const id of ['usdt', 'zkltc']) {
     const deployment = JSON.parse(readFileSync(new URL(`../deployments/liteforge-${id}.json`, import.meta.url)));
-    assert.equal(deployment.compilerInput.inputSha256, additional.inputSha256);
+    assert.equal(deployment.compilerInput.inputSha256, additional.deploymentInputSha256);
     for (const entry of deployment.transactions) {
       if (baseline.components.some(c => same(c.address, entry.address))) entries.push({ address: entry.address, contract: entry.contract, constructorArgs: entry.constructorArgs, compilation: additional });
     }
@@ -56,9 +57,10 @@ export function currentVerificationEntries() {
     const [unit, name] = entry.contract.split(':');
     input.settings.outputSelection = { [unit]: { [name]: ['abi', 'metadata', 'evm.bytecode.object', 'evm.deployedBytecode.object', 'evm.deployedBytecode.immutableReferences'] } };
     const reduced = JSON.stringify(input);
+    assertPortable(reduced);
     const digest = createHash('sha256').update(reduced).digest('hex');
     assert.equal(digest, proof.inputSha256, `Reduced input changed: ${entry.contract}`);
-    entry.compilation = { sourceCode: reduced, inputSha256: digest, deploymentInputSha256: entry.compilation.inputSha256, compilerVersion: additional.compilerVersion };
+    entry.compilation = { sourceCode: reduced, inputSha256: digest, deploymentInputSha256: entry.compilation.deploymentInputSha256, compilerVersion: additional.compilerVersion };
   }
   return entries;
 }
