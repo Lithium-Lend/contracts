@@ -26,4 +26,4 @@ depth = 64
 fail_on_revert = true
 
 [rpc_endpoints]
-litvm_liteforge = "https://liteforge.rpc.caldera.xyz/http"
+litvm_liteforge = "https://rpc.testnet.liteforge.zeeve.net/"

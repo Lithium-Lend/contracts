@@ -100,8 +100,12 @@ node research/additional-market-simulation.mjs --check
 
 ## Source publication
 
-The USDT token is source-verified on LiteForge. Full explorer verification of
-the market contracts is incomplete; the manifests record individual results.
+Run `node script/check-explorer.mjs` from the repository root to check the
+current four markets on [Zeeve](https://explorer.testnet.liteforge.zeeve.net/).
+The report in `attestation/explorer.json` uses the same component list as the
+latest deployment check. Only explicit full verification with published source
+passes. An unavailable explorer returns an unknown result.
+
 The service release preserves principal when a base operation moves zero units.
 The [market guide](comet/README.md) describes the action-specific pause checks
 and the new interfaces.
