@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
+import { rpcUrl, verifierUrl } from "../../script/lib/liteforge-endpoints.mjs";
 
 const mode = process.argv[2] ?? "--check";
 assert(["--check", "--submit"].includes(mode), "Use --check or --submit");
@@ -32,8 +33,6 @@ const transactionByAddress = new Map(
   deployment.transactions.map((transaction) => [transaction.address.toLowerCase(), transaction]),
 );
 assert.equal(transactionByAddress.size, deployment.transactions.length, "Duplicate creation addresses");
-const rpcUrl = "https://liteforge.rpc.caldera.xyz/http";
-const verifierUrl = "https://liteforge.explorer.caldera.xyz/api/";
 const cometOptions = [
   "--profile", "liteforge",
   "--compilation-profile", "london",

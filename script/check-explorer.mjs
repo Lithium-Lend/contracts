@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { inspectVerification } from './lib/explorer-assurance.mjs';
+import { expectedDeployment } from './lib/service-deployment.mjs';
 
 const args = process.argv.slice(2);
 assert(args.length === 0 || (args.length === 2 && args[0] === '--output'), 'Use --output <file>');
 const output = resolve(args[1] ?? 'attestation/explorer.json');
-const baseline = JSON.parse(readFileSync(new URL('../comet/config/liteforge-attestation.json', import.meta.url)));
+const baseline = expectedDeployment('latest');
 const contracts = [];
 // Bound concurrency so an explorer incident does not generate a request storm.
 for (let i = 0; i < baseline.components.length; i += 4) {

@@ -3,13 +3,17 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { currentVerificationEntries } from './current-verification-input.mjs';
 import { inspectVerification } from '../../script/lib/explorer-assurance.mjs';
+import { explorerOrigin } from '../../script/lib/liteforge-endpoints.mjs';
+import { expectedDeployment } from '../../script/lib/service-deployment.mjs';
 
 const [mode = '--check', target] = process.argv.slice(2);
 assert(['--check', '--submit'].includes(mode), 'Use --check or --submit <address>');
 const entries = currentVerificationEntries();
-console.log(`Checked ${entries.length} current verification inputs against the deployment build records.`);
+console.log(`Checked ${entries.length} verification inputs against the historical build records.`);
 if (mode === '--submit') {
   assert.match(target ?? '', /^0x[0-9a-fA-F]{40}$/, 'Submit one explicit current address');
+  assert(expectedDeployment('latest').components.some(c => c.address.toLowerCase() === target.toLowerCase()),
+    'Address is outside the active deployment');
   const entry = entries.find(e => e.address.toLowerCase() === target.toLowerCase());
   assert(entry, 'Address is not in the current supported deployment set');
   const output = resolve(`../attestation/verification-${target.toLowerCase()}.json`);
@@ -26,7 +30,7 @@ if (mode === '--submit') {
         codeformat: 'solidity-standard-json-input', contractname: entry.contract,
         compilerversion: entry.compilation.compilerVersion, constructorArguments: entry.constructorArgs.slice(2),
       })) body.set(key, value);
-      const response = await fetch('https://liteforge.explorer.caldera.xyz/api?module=contract&action=verifysourcecode', { method: 'POST', body, signal: AbortSignal.timeout(30000) });
+      const response = await fetch(explorerOrigin + '/api?module=contract&action=verifysourcecode', { method: 'POST', body, signal: AbortSignal.timeout(30000) });
       assert(response.ok, `Explorer HTTP ${response.status}`);
       const result = await response.json();
       record.response = result;

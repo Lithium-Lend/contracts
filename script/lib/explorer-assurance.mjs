@@ -1,3 +1,5 @@
+import { explorerOrigin as origin } from './liteforge-endpoints.mjs';
+
 export function classifyVerification(contract, address, legacy) {
   const published = typeof contract?.source_code === 'string' && contract.source_code.trim().length > 0;
   if (published && contract.is_verified === true) {
@@ -11,7 +13,6 @@ export function classifyVerification(contract, address, legacy) {
 }
 
 export async function inspectVerification(component, fetcher = fetch) {
-  const origin = 'https://liteforge.explorer.caldera.xyz';
   const get = async path => {
     try {
       const response = await fetcher(`${origin}${path}`, { signal: AbortSignal.timeout(15000) });

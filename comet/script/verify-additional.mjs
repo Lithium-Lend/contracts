@@ -5,6 +5,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
 import { additionalCompleteInput } from "./additional-verification-input.mjs";
+import { rpcUrl, verifierUrl, explorerOrigin } from "../../script/lib/liteforge-endpoints.mjs";
 
 const [id, mode = "--check"] = process.argv.slice(2);
 assert(["zkltc", "usdt", "token"].includes(id), "Select zkltc, usdt, or token");
@@ -40,7 +41,7 @@ if (mode === "--submit" && !token) {
     try {
       if (entry.verificationRequestId && entry.sourceVerificationInputSha256 === compilation.inputSha256) {
         const query = new URLSearchParams({ module: "contract", action: "checkverifystatus", guid: entry.verificationRequestId });
-        const response = await fetch(`https://liteforge.explorer.caldera.xyz/api/?${query}`, { signal: AbortSignal.timeout(20_000) });
+        const response = await fetch(`${verifierUrl}?${query}`, { signal: AbortSignal.timeout(20_000) });
         const request = await response.json();
         if (/Pending in queue|Pass - Verified/.test(String(request.result))) {
           console.log(`${entry.address}: ${request.result}`);
@@ -55,7 +56,7 @@ if (mode === "--submit" && !token) {
       });
       let result;
       for (let attempt = 0; attempt < 3; attempt++) {
-        const response = await fetch("https://liteforge.explorer.caldera.xyz/api/", {
+        const response = await fetch(verifierUrl, {
           method: "POST", body, signal: AbortSignal.timeout(45_000),
         });
         result = await response.json();
@@ -91,8 +92,8 @@ if (mode === "--submit" && token) {
     const options = ["--compiler-version", "0.8.30", "--evm-version", "shanghai"];
     // The explorer's ABI precheck can fail while newly deployed addresses are indexed.
     const args = ["verify-contract", "--root", ".", "--watch", "--skip-is-verified-check", "--chain", "4441", "--rpc-url",
-      "https://liteforge.rpc.caldera.xyz/http", entry.address, entry.contract, "--verifier", "blockscout",
-      "--verifier-url", "https://liteforge.explorer.caldera.xyz/api/", ...options, "--via-ir",
+      rpcUrl, entry.address, entry.contract, "--verifier", "blockscout",
+      "--verifier-url", verifierUrl, ...options, "--via-ir",
       "--num-of-optimizations", "200", "--constructor-args", entry.constructorArgs, "--retries", "30", "--delay", "5"];
     console.log(`Verifying ${entry.name} at ${entry.address}`);
     const result = spawnSync("forge", args, { cwd, stdio: "inherit", windowsHide: true });
@@ -106,7 +107,7 @@ if (mode === "--status" || (mode === "--submit" && token)) {
     try {
       let response;
       for (let attempt = 0; attempt < 3; attempt++) {
-        response = await fetch(`https://liteforge.explorer.caldera.xyz/api/v2/smart-contracts/${entry.address}`, {
+        response = await fetch(`${explorerOrigin}/api/v2/smart-contracts/${entry.address}`, {
           signal: AbortSignal.timeout(20_000),
         });
         if (response.status < 500 || attempt === 2) break;
@@ -141,7 +142,7 @@ if (mode === "--status" || (mode === "--submit" && token)) {
       if (entry.verificationRequestId) {
         try {
           const query = new URLSearchParams({ module: "contract", action: "checkverifystatus", guid: entry.verificationRequestId });
-          const response = await fetch(`https://liteforge.explorer.caldera.xyz/api/?${query}`, { signal: AbortSignal.timeout(15_000) });
+          const response = await fetch(`${verifierUrl}?${query}`, { signal: AbortSignal.timeout(15_000) });
           const request = await response.json();
           if (request.status === "1" && typeof request.result === "string") {
             entry.verificationRequestStatus = request.result;
