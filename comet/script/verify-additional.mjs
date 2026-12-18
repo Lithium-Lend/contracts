@@ -18,7 +18,7 @@ const record = JSON.parse(readFileSync(recordPath));
 const compilation = token ? null : additionalCompleteInput();
 if (!token) {
   assert.equal(record.compilerInput?.format, "complete-standard-json", "Complete deployment compiler input is required");
-  assert.equal(record.compilerInput.inputSha256, compilation.inputSha256, "Deployment and verification inputs differ");
+  assert.equal(record.compilerInput.inputSha256, compilation.deploymentInputSha256, "Deployment input changed");
 }
 assert.equal(record.chainId, 4441);
 for (const [source, expected] of Object.entries(record.sourceSha256)) {

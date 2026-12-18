@@ -21,6 +21,10 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      - name: Reject local paths in tracked files
+        run: |
+          node --test script/test-paths.mjs
+          node script/check-paths.mjs
       - name: Initialize token dependencies
         run: git submodule update --init --recursive -- lib/forge-std lib/openzeppelin-contracts
       - uses: foundry-rs/foundry-toolchain@908c540300062bd5a7e473851cdb4282204cee09 # v1

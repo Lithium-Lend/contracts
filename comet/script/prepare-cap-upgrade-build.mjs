@@ -42,7 +42,7 @@ for (const name of names) {
 const recordedPath = new URL('../deployments/liteforge-cap-upgrade-build.json', import.meta.url);
 if (existsSync(recordedPath)) {
   const recorded = JSON.parse(readFileSync(recordedPath, 'utf8'));
-  assert.equal(sha(sourceCode), recorded.inputSha256, 'Complete compiler input differs from deployed build');
+  assert.equal(sha(sourceCode), recorded.relativeInputSha256, 'Complete reproduction input changed');
   assert.deepEqual(checks, recorded.checks, 'Creation bytecode or storage layout differs from deployed build');
 }
 mkdirSync(destination, { recursive: true });

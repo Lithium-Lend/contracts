@@ -101,7 +101,9 @@ Their risk settings are for valueless LiteForge testing. Target reserves are a
 collateral-sale threshold, not proof of a funded reserve balance.
 
 The [compiler manifest](deployments/liteforge-additional-build.json) identifies
-all 72 source units and their exact byte content. To reproduce the additional
+all 72 source units and their exact byte content. The relative source aliases
+preserve compiler ordering. The manifest records the original deployment input
+hash and the relative input hash separately. To reproduce the additional
 markets' creation bytecode and metadata with the specified compiler:
 
 ```sh
